@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Вхід — EcoHabit</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .auth-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 300px; }
+        .auth-card h2 { margin-top: 0; color: #2ecc71; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #2ecc71; border: none; color: white; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .error { color: #e74c3c; font-size: 0.9em; margin-bottom: 10px; text-align: center; }
+        .link { text-align: center; margin-top: 15px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+<div class="auth-card">
+    <h2>🌱 EcoHabit</h2>
+    <h4 style="text-align: center; margin-bottom: 20px;">Вхід у систему</h4>
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <input type="email" name="email" placeholder="Email" required>
+        </div>
+        <div class="form-group">
+            <input type="password" name="password" placeholder="Пароль" required>
+        </div>
+        <button type="submit">Увійти</button>
+    </form>
+    <div class="link">
+        Немає акаунта? <a href="/register">Зареєструватися</a>
+    </div>
+</div>
+</body>
+</html>с

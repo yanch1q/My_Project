@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoHabit — Мої звички</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+        .user-info h2 {
+            margin: 0 0 5px 0;
+            color: #2ecc71;
+        }
+        .user-info small {
+            color: #666;
+        }
+        .points {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+        }
+        .add-form input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .add-form button {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .add-form button:hover {
+            background: #27ae60;
+        }
+
+        .habit-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 6px solid #2ecc71;
+            background: #fafafa;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .habit-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 1.1em;
+        }
+        .habit-info span {
+            font-size: 0.85em;
+            color: #777;
+        }
+
+        .habit-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .btn-check {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #2ecc71;
+            background: transparent;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #2ecc71;
+            transition: all 0.2s;
+        }
+        .btn-check.done {
+            background: #2ecc71;
+            color: white;
+        }
+        .btn-delete {
+            color: #e74c3c;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 5px;
+            transition: color 0.2s;
+        }
+        .btn-delete:hover {
+            color: #c0392b;
+        }
+
+        .badges {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .badge-item {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            margin-right: 8px;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="user-info">
+            <h2>🌱 EcoHabit</h2>
+            <small>Привіт, <b>{{ user.nickname }}</b>! (<a href="/logout" style="color: #e74c3c; text-decoration: none;">Вийти</a>)</small>
+        </div>
+        <div class="points">⭐ {{ user.points }} XP</div>
+    </div>
+
+    <form class="add-form" action="/add_habit" method="POST">
+        <input type="text" name="title" placeholder="Нова еко-звичка (напр., Сортувати пластик)" required>
+        <input type="hidden" name="category" value="Екологія">
+        <button type="submit">Додати</button>
+    </form>
+
+    <h3>Мої звички на сьогодні</h3>
+    {% if habits %}
+        {% for habit in habits %}
+            <div class="habit-card" style="border-left-color: {{ habit.color }};">
+                <div class="habit-info">
+                    <h4>{{ habit.title }}</h4>
+                    <span>🔥 Серія: <b>{{ habit.streak }}</b> днів | Категорія: {{ habit.category }}</span>
+                </div>
+                <div class="habit-actions">
+                    <a href="/toggle_habit/{{ habit.id }}" class="btn-check {% if habit.done_today %}done{% endif %}" title="Відмітити виконання">
+                        {% if habit.done_today %}✓{% endif %}
+                    </a>
+                    <a href="/delete_habit/{{ habit.id }}" class="btn-delete" title="Видалити звичку" onclick="return confirm('Видалити цю звичку?');">✕</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="color: #888; text-align: center; margin: 30px 0;">У вас поки немає доданих звичок. Додайте першу вище! 🚀</p>
+    {% endif %}
+
+    {% if user.badges %}
+    <div class="badges">
+        <h4 style="margin: 0 0 10px 0;">🏆 Ваші нагороди:</h4>
+        {% for badge in user.badges %}
+            <span class="badge-item">🏅 {{ badge.title }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
